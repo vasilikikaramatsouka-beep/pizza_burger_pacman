@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#160c22">
+  <title>Snack Chomp</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Trebuchet MS", system-ui, sans-serif;
+      background: #160c22;
+      color: #fff5dc;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px 16px;
+      background:
+        radial-gradient(ellipse at 50% 0%, #382044 0, transparent 56%),
+        #160c22;
+    }
+
+    main { width: min(100%, 820px); }
+
+    .heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 0 16px;
+    }
+
+    .eyebrow {
+      margin: 0 0 5px;
+      color: #ff9a76;
+      font-size: .73rem;
+      font-weight: 800;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: #ffe66d;
+      font-size: clamp(2rem, 7vw, 3.2rem);
+      line-height: .95;
+      letter-spacing: -.06em;
+      text-shadow: 0 4px 0 #a6532d;
+    }
+
+    .scoreboard {
+      display: flex;
+      gap: clamp(10px, 2vw, 20px);
+      padding: 10px 12px;
+      border: 1px solid #674563;
+      border-radius: 14px;
+      background: #25172f;
+      box-shadow: 0 5px 0 #0c0711;
+    }
+
+    .stat { display: grid; gap: 2px; text-align: center; }
+    .stat span { color: #c4a9c5; font-size: .65rem; font-weight: 800; letter-spacing: .12em; }
+    .stat strong { color: #fff1b1; font-size: 1.15rem; }
+    .stat small { color: #ff9a76; font-size: .75rem; letter-spacing: .08em; }
+    #p1-score { color: #ffe33e; }
+    #p2-score { color: #65e887; }
+
+    .game-shell {
+      overflow: hidden;
+      padding: 10px;
+      border: 2px solid #674563;
+      border-radius: 18px;
+      background: #0e0915;
+      box-shadow: 0 12px 0 #0a0610, 0 20px 50px #09050b99;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 9px;
+      background: #171126;
+      image-rendering: pixelated;
+      touch-action: none;
+    }
+
+    .below {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin: 16px 3px 0;
+    }
+
+    #message {
+      min-height: 1.5em;
+      margin: 0;
+      color: #f1d8ef;
+      font-size: .9rem;
+    }
+
+    #message strong { color: #ffe66d; }
+
+    button {
+      color: #fff4dc;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .restart {
+      flex: 0 0 auto;
+      padding: 9px 14px;
+      border: 1px solid #805070;
+      border-radius: 10px;
+      background: #382342;
+      box-shadow: 0 3px 0 #1b1022;
+    }
+
+    .restart:hover { background: #50304f; }
+    .restart:active { transform: translateY(2px); box-shadow: 0 1px 0 #1b1022; }
+
+    .controls {
+      display: none;
+      margin: 20px auto 0;
+      grid-template-columns: repeat(2, 140px);
+      gap: 24px;
+      justify-content: center;
+    }
+
+    .touch-player { display: grid; justify-items: center; gap: 7px; }
+    .touch-player span { color: #c4a9c5; font-size: .67rem; font-weight: 800; letter-spacing: .12em; }
+    .pad {
+      display: grid;
+      grid-template: repeat(2, 44px) / repeat(3, 44px);
+      gap: 3px;
+    }
+
+    .controls button {
+      border: 1px solid #674563;
+      border-radius: 10px;
+      background: #30203b;
+      box-shadow: 0 3px 0 #0a0610;
+      font-size: 1rem;
+    }
+
+    .controls button:active { transform: translateY(2px); box-shadow: 0 1px 0 #0a0610; }
+    .pad .up { grid-area: 1 / 2; }
+    .pad .left { grid-area: 2 / 1; }
+    .pad .down { grid-area: 2 / 2; }
+    .pad .right { grid-area: 2 / 3; }
+
+    .hint {
+      margin: 15px 0 0;
+      color: #bda9c0;
+      font-size: .78rem;
+      text-align: center;
+    }
+
+    kbd {
+      padding: 2px 6px;
+      border: 1px solid #674563;
+      border-radius: 5px;
+      background: #25172f;
+      color: #fff1b1;
+      font: inherit;
+      font-size: .72rem;
+    }
+
+    @media (max-width: 680px) {
+      .heading { align-items: start; flex-direction: column; }
+      .scoreboard { align-self: stretch; justify-content: space-around; }
+      .controls { display: grid; }
+      .below { align-items: start; }
+      #message { font-size: .8rem; }
+    }
+
+    @media (max-width: 360px) {
+      .controls { grid-template-columns: repeat(2, 128px); gap: 8px; }
+      .pad { grid-template: repeat(2, 40px) / repeat(3, 40px); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="heading">
+      <div>
+        <p class="eyebrow">A tiny maze adventure</p>
+        <h1>Snack Chomp</h1>
+      </div>
+      <div class="scoreboard" aria-label="Game stats">
+        <div class="stat"><span>PLAYER 1 · WASD</span><strong id="p1-score">0</strong><small id="p1-lives">♥♥♥</small></div>
+        <div class="stat"><span>PLAYER 2 · ARROWS</span><strong id="p2-score">0</strong><small id="p2-lives">♥♥♥</small></div>
+        <div class="stat"><span>SNACKS</span><strong id="snacks">0</strong></div>
+      </div>
+    </header>
+
+    <section class="game-shell" aria-label="Pac-Man style maze game">
+      <canvas id="game" aria-label="Two player maze game. Player 1 uses WASD and Player 2 uses the arrow keys."></canvas>
+    </section>
+
+    <div class="below">
+      <p id="message" aria-live="polite">P1 eats 🍕 · P2 eats 🍔 · Ice cream is <strong>2× points!</strong> Avoid 💩</p>
+      <button class="restart" id="restart" type="button">↻ Restart</button>
+    </div>
+
+    <div class="controls" aria-label="Touch controls">
+      <div class="touch-player">
+        <span>PLAYER 1 · WASD</span>
+        <div class="pad">
+          <button class="up" type="button" aria-label="Player 1 move up" data-player="1" data-dir="up">▲</button>
+          <button class="left" type="button" aria-label="Player 1 move left" data-player="1" data-dir="left">◀</button>
+          <button class="down" type="button" aria-label="Player 1 move down" data-player="1" data-dir="down">▼</button>
+          <button class="right" type="button" aria-label="Player 1 move right" data-player="1" data-dir="right">▶</button>
+        </div>
+      </div>
+      <div class="touch-player">
+        <span>PLAYER 2 · ARROWS</span>
+        <div class="pad">
+          <button class="up" type="button" aria-label="Player 2 move up" data-player="2" data-dir="up">▲</button>
+          <button class="left" type="button" aria-label="Player 2 move left" data-player="2" data-dir="left">◀</button>
+          <button class="down" type="button" aria-label="Player 2 move down" data-player="2" data-dir="down">▼</button>
+          <button class="right" type="button" aria-label="Player 2 move right" data-player="2" data-dir="right">▶</button>
+        </div>
+      </div>
+    </div>
+    <p class="hint">PLAYER 1: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> &nbsp;·&nbsp; PLAYER 2: <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></p>
+  </main>
+
+  <script>
+    (() => {
+      const layout = [
+        "###################",
+        "#........#........#",
+        "#.###.##.#.##.###.#",
+        "#.................#",
+        "###.##.#####.##.###",
+        "#...#....#....#...#",
+        "#.#.#.##.#.##.#.#.#",
+        "#.................#",
+        "#.#.#.##.#.##.#.#.#",
+        "#...#....#....#...#",
+        "###.##.#####.##.###",
+        "#........#........#",
+        "###################"
+      ];
+      const rows = layout.length;
+      const cols = layout[0].length;
+      const tile = 36;
+      const canvas = document.querySelector("#game");
+      const ctx = canvas.getContext("2d");
+      canvas.width = cols * tile;
+      canvas.height = rows * tile;
+
+      const directions = {
+        up: { x: 0, y: -1, angle: -Math.PI / 2 },
+        down: { x: 0, y: 1, angle: Math.PI / 2 },
+        left: { x: -1, y: 0, angle: Math.PI },
+        right: { x: 1, y: 0, angle: 0 }
+      };
+      const keys = {
+        w: [1, "up"], W: [1, "up"], s: [1, "down"], S: [1, "down"],
+        a: [1, "left"], A: [1, "left"], d: [1, "right"], D: [1, "right"],
+        ArrowUp: [2, "up"], ArrowDown: [2, "down"],
+        ArrowLeft: [2, "left"], ArrowRight: [2, "right"]
+      };
+      const foodTypes = [
+        { emoji: "🍕", owner: 1, points: 10 },
+        { emoji: "🍕", owner: 1, points: 10 },
+        { emoji: "🍔", owner: 2, points: 10 },
+        { emoji: "🍔", owner: 2, points: 10 },
+        { emoji: "🍦", owner: null, points: 20 }
+      ];
+      const pooSpots = ["3,3", "15,3", "7,7", "11,7", "3,9", "15,9"];
+      let food;
+      let players;
+      let gameOver;
+      let winner;
+      let tick = 0;
+      let mouth = 0.18;
+
+      function isWall(x, y) {
+        return y < 0 || y >= rows || x < 0 || x >= cols || layout[y][x] === "#";
+      }
+
+      function startGame() {
+        food = new Map();
+        let foodIndex = 0;
+        players = [
+          { id: 1, x: 1, y: 1, direction: "right", queued: "right", score: 0, lives: 3, color: "#ffe33e" },
+          { id: 2, x: cols - 2, y: 1, direction: "left", queued: "left", score: 0, lives: 3, color: "#54e079" }
+        ];
+        for (let y = 1; y < rows - 1; y++) {
+          for (let x = 1; x < cols - 1; x++) {
+            const key = `${x},${y}`;
+            const isPlayerSpawn = players.some(player => player.x === x && player.y === y);
+            if (!isWall(x, y) && !isPlayerSpawn && !pooSpots.includes(key)) {
+              food.set(key, foodTypes[foodIndex++ % foodTypes.length]);
+            }
+          }
+        }
+        gameOver = false;
+        winner = null;
+        document.querySelector("#message").textContent = "P1 eats 🍕 · P2 eats 🍔 · Ice cream is 2× points! Avoid 💩";
+        updateStats();
+        draw();
+      }
+
+      function updateStats() {
+        for (const player of players) {
+          document.querySelector(`#p${player.id}-score`).textContent = player.score;
+          document.querySelector(`#p${player.id}-lives`).textContent = "♥".repeat(player.lives) + "♡".repeat(3 - player.lives);
+        }
+        document.querySelector("#snacks").textContent = food.size;
+      }
+
+      function move(playerId, direction) {
+        if (gameOver) return;
+        const player = players.find(item => item.id === playerId);
+        player.queued = direction;
+      }
+
+      function finishGame(eliminatedPlayerId = null) {
+        gameOver = true;
+        if (eliminatedPlayerId) {
+          winner = eliminatedPlayerId === 1 ? 2 : 1;
+        } else if (players[0].score !== players[1].score) {
+          winner = players[0].score > players[1].score ? 1 : 2;
+        }
+        const message = winner ? `Player ${winner} wins! Press Restart for a rematch.` : "It's a tie! Press Restart for a rematch.";
+        document.querySelector("#message").textContent = message;
+      }
+
+      function step() {
+        tick++;
+        mouth = tick % 2 ? 0.12 : 0.28;
+        if (!gameOver) {
+          for (const player of players) {
+            const nextDirection = directions[player.queued];
+            const turnX = player.x + nextDirection.x;
+            const turnY = player.y + nextDirection.y;
+            if (!isWall(turnX, turnY)) player.direction = player.queued;
+
+            const direction = directions[player.direction];
+            const nextX = player.x + direction.x;
+            const nextY = player.y + direction.y;
+            if (!isWall(nextX, nextY)) {
+              const key = `${nextX},${nextY}`;
+              if (pooSpots.includes(key)) {
+                player.lives--;
+                const spawn = player.id === 1 ? { x: 1, y: 1, direction: "right" } : { x: cols - 2, y: 1, direction: "left" };
+                Object.assign(player, spawn, { queued: spawn.direction });
+                if (player.lives === 0) {
+                  finishGame(player.id);
+                  break;
+                }
+              } else {
+                player.x = nextX;
+                player.y = nextY;
+                const snack = food.get(key);
+                if (snack && (snack.owner === null || snack.owner === player.id)) {
+                  player.score += snack.points;
+                  food.delete(key);
+                  if (food.size === 0) {
+                    finishGame();
+                    break;
+                  }
+                }
+              }
+            }
+          }
+          updateStats();
+        }
+        draw();
+      }
+
+      function drawBrick(x, y) {
+        const outerWall = x === 0 || y === 0 || x === cols - 1 || y === rows - 1;
+        const inset = outerWall ? 0 : 6;
+        const px = x * tile + inset;
+        const py = y * tile + inset;
+        const width = tile - inset * 2;
+        const height = tile - inset * 2;
+        const halfHeight = Math.floor(height / 2);
+        ctx.fillStyle = "#b93242";
+        ctx.fillRect(px, py, width, height);
+        ctx.fillStyle = "#e55355";
+        ctx.fillRect(px + 1, py + 1, width - 2, halfHeight - 1);
+        ctx.fillStyle = "#922638";
+        ctx.fillRect(px + 1, py + halfHeight + 1, width - 2, height - halfHeight - 2);
+        ctx.fillStyle = "#ef7370";
+        ctx.fillRect(px + 2, py + 2, width - 4, 2);
+        ctx.fillStyle = "#752030";
+        ctx.fillRect(px, py + halfHeight - 1, width, 2);
+        ctx.fillRect(px + Math.floor(width / 2) - 1, py, 2, halfHeight - 1);
+        ctx.fillRect(px + Math.floor(width / 4), py + halfHeight + 1, 2, height - halfHeight - 1);
+        ctx.fillRect(px + width - Math.floor(width / 4), py + halfHeight + 1, 2, height - halfHeight - 1);
+      }
+
+      function drawPlayer(player) {
+        const cx = player.x * tile + tile / 2;
+        const cy = player.y * tile + tile / 2;
+        const angle = directions[player.direction].angle;
+        ctx.fillStyle = player.color;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, tile * 0.39, angle + mouth, angle + Math.PI * 2 - mouth);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = player.id === 1 ? "#382b16" : "#47171b";
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(angle - 0.7) * 7, cy + Math.sin(angle - 0.7) * 7, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function draw() {
+        ctx.fillStyle = "#171126";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            if (isWall(x, y)) drawBrick(x, y);
+          }
+        }
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "23px system-ui, sans-serif";
+        for (const [key, snack] of food) {
+          const [x, y] = key.split(",").map(Number);
+          ctx.fillText(snack.emoji, x * tile + tile / 2, y * tile + tile / 2 + 1);
+        }
+        for (const spot of pooSpots) {
+          const [x, y] = spot.split(",").map(Number);
+          ctx.fillText("💩", x * tile + tile / 2, y * tile + tile / 2 + 1);
+        }
+
+        for (const player of players) drawPlayer(player);
+
+        if (gameOver) {
+          ctx.fillStyle = "#100a18cc";
+          ctx.fillRect(0, canvas.height / 2 - 39, canvas.width, 78);
+          ctx.textAlign = "center";
+          ctx.fillStyle = winner === 1 ? "#ffe33e" : winner === 2 ? "#65e887" : "#fff1b1";
+          ctx.font = "bold 26px Trebuchet MS, sans-serif";
+          ctx.fillText(winner ? `PLAYER ${winner} WINS!` : "IT'S A TIE!", canvas.width / 2, canvas.height / 2);
+        }
+      }
+
+      window.addEventListener("keydown", event => {
+        const input = keys[event.key];
+        if (input) {
+          event.preventDefault();
+          move(input[0], input[1]);
+        }
+        if (event.key === " " && gameOver) startGame();
+      });
+
+      document.querySelectorAll("[data-dir]").forEach(button => {
+        button.addEventListener("click", () => move(Number(button.dataset.player), button.dataset.dir));
+      });
+      document.querySelector("#restart").addEventListener("click", startGame);
+
+      startGame();
+      window.setInterval(step, 145);
+    })();
+  </script>
+</body>
+</html>
