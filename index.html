@@ -295,8 +295,8 @@
         food = new Map();
         let foodIndex = 0;
         players = [
-          { id: 1, x: 1, y: 1, direction: "right", queued: "right", score: 0, lives: 3, color: "#ffe33e" },
-          { id: 2, x: cols - 2, y: 1, direction: "left", queued: "left", score: 0, lives: 3, color: "#54e079" }
+          { id: 1, x: 1, y: 1, direction: "right", queued: "right", started: false, score: 0, lives: 3, color: "#ffe33e" },
+          { id: 2, x: cols - 2, y: 1, direction: "left", queued: "left", started: false, score: 0, lives: 3, color: "#54e079" }
         ];
         for (let y = 1; y < rows - 1; y++) {
           for (let x = 1; x < cols - 1; x++) {
@@ -309,7 +309,7 @@
         }
         gameOver = false;
         winner = null;
-        document.querySelector("#message").textContent = "P1 eats 🍕 · P2 eats 🍔 · Ice cream is 2× points! Avoid 💩";
+        document.querySelector("#message").textContent = "Press a direction to start. P1 🍕 · P2 🍔 · 🍦 2× · avoid 💩";
         updateStats();
         draw();
       }
@@ -326,6 +326,10 @@
         if (gameOver) return;
         const player = players.find(item => item.id === playerId);
         player.queued = direction;
+        if (!player.started) {
+          player.started = true;
+          player.direction = direction;
+        }
       }
 
       function finishGame(eliminatedPlayerId = null) {
@@ -344,6 +348,7 @@
         mouth = tick % 2 ? 0.12 : 0.28;
         if (!gameOver) {
           for (const player of players) {
+            if (!player.started) continue;
             const nextDirection = directions[player.queued];
             const turnX = player.x + nextDirection.x;
             const turnY = player.y + nextDirection.y;
